@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://truelabel.up.railway.app/">
+<a href="https://truelabel-dhrubo.azurewebsites.net/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./public/images/logo-dark.png" />
     <source media="(prefers-color-scheme: light)" srcset="./public/images/logo.png" />
@@ -11,8 +11,7 @@
 <h3>Explainable Food Quality, Safety Verification &amp; Personalized Allergen Intelligence</h3>
 
 <p>
-  <a href="https://truelabel.up.railway.app/"><img src="https://img.shields.io/badge/Live_Demo-truelabel.up.railway.app-059669?style=for-the-badge&logo=railway&logoColor=white" alt="Live Demo on Railway" /></a>
-  <a href="https://youtu.be/E8ALHdqVbfQ"><img src="https://img.shields.io/badge/Sprint_1_Demo-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Sprint 1 Video Walkthrough" /></a>
+  <a href="https://truelabel-dhrubo.azurewebsites.net/"><img src="https://img.shields.io/badge/Live_Demo-Azure-059669?style=for-the-badge&logo=azure&logoColor=white" alt="Live Demo on Azure" /></a>
 </p>
 
 <p>
@@ -22,12 +21,11 @@
   <img src="https://img.shields.io/badge/TypeORM-0.3-FE0803?style=flat-square" alt="TypeORM" />
   <img src="https://img.shields.io/badge/Handlebars-SSR-F0772B?style=flat-square&logo=handlebarsdotjs&logoColor=white" alt="Handlebars SSR" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-Light%20%2F%20Dark-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
-  <img src="https://img.shields.io/badge/Jest-51_unit_%2B_6_E2E_suites-C21325?style=flat-square&logo=jest&logoColor=white" alt="Jest Tests" />
+  <img src="https://img.shields.io/badge/Jest-60_unit_%2B_7_E2E_suites-C21325?style=flat-square&logo=jest&logoColor=white" alt="Jest Tests" />
 </p>
 
 <p>
-  <a href="https://truelabel.up.railway.app/">Live App</a> &middot;
-  <a href="#sprint-1-video-demonstration">Sprint 1 Video</a> &middot;
+  <a href="https://truelabel-dhrubo.azurewebsites.net/">Live App</a> &middot;
   <a href="#core-features">Features</a> &middot;
   <a href="#stakeholder-roles">Roles</a> &middot;
   <a href="#demo-accounts">Demo Accounts</a> &middot;
@@ -42,43 +40,48 @@
 
 ## Live Deployment & Demonstration
 
-- **Live Application URL:** [https://truelabel.up.railway.app/](https://truelabel.up.railway.app/)
-- **Sprint 1 Video Walkthrough:** [https://youtu.be/E8ALHdqVbfQ](https://youtu.be/E8ALHdqVbfQ)
+- **Live Application URL:** [https://truelabel-dhrubo.azurewebsites.net/](https://truelabel-dhrubo.azurewebsites.net/)
+- **Sprint 1 Video Walkthrough:** [https://ogsubmission.vercel.app/watch/T1Nv1JtUjvK](https://ogsubmission.vercel.app/watch/T1Nv1JtUjvK)
+- **Sprint 2 Video Walkthrough:** [https://ogsubmission.vercel.app/watch/KL-vlpaJzjt](https://ogsubmission.vercel.app/watch/KL-vlpaJzjt)
 
 | Resource | Link | Description |
 | :--- | :--- | :--- |
-| **Live Platform** | [`truelabel.up.railway.app`](https://truelabel.up.railway.app/) | Live production deployment hosted on Railway |
-| **Sprint 1 Video** | [`youtu.be/E8ALHdqVbfQ`](https://youtu.be/E8ALHdqVbfQ) | End-to-end video walkthrough demonstrating all Sprint 1 features |
-| **Food Catalog** | [`/catalog`](https://truelabel.up.railway.app/catalog) | Search packaged foods, inspect nutrition facts, and view 0–100 quality scores |
-| **Camera Barcode Scanner (OCR)** | [`/catalog/scan`](https://truelabel.up.railway.app/catalog/scan) | Public live camera & photo OCR barcode scanner opening food catalog dossiers |
-| **Food Comparison** | [`/catalog/compare`](https://truelabel.up.railway.app/catalog/compare) | Compare up to 3 same-category foods side by side per 100g/100ml |
-| **Safety Documents Registry** | [`/safety/documents`](https://truelabel.up.railway.app/safety/documents) | Browse verified lab reports and compliance certificates |
-| **Verify Manufacturer Licence** | [`/safety/licence/verify`](https://truelabel.up.railway.app/safety/licence/verify) | Cross-check BSTI, BFSA, FDA, and Halal licences |
-| **Standards & Methodology** | [`/about`](https://truelabel.up.railway.app/about) | Platform scoring methodology and transparency standards |
-| **Sign In** | [`/auth/login`](https://truelabel.up.railway.app/auth/login) | Access role-specific dashboards using the [demo accounts](#demo-accounts) |
+| **Live Platform** | [`truelabel-dhrubo.azurewebsites.net`](https://truelabel-dhrubo.azurewebsites.net/) | Live production deployment hosted on Azure |
+| **Food Catalog** | [`/catalog`](https://truelabel-dhrubo.azurewebsites.net/catalog) | Search packaged foods, inspect nutrition facts, and view 0–100 quality scores |
+| **Camera Barcode Scanner (OCR)** | [`/catalog/scan`](https://truelabel-dhrubo.azurewebsites.net/catalog/scan) | Public live camera & photo OCR barcode scanner opening food catalog dossiers |
+| **Food Comparison** | [`/catalog/compare`](https://truelabel-dhrubo.azurewebsites.net/catalog/compare) | Compare up to 3 same-category foods side by side per 100g/100ml |
+| **Personal Dietary Profile** | [`/personal/profile`](https://truelabel-dhrubo.azurewebsites.net/personal/profile) | Consumer allergen & dietary preference profile (Big-9 allergens, 6 lifestyles, nutrition thresholds) |
+| **Compatibility Checker** | [`/personal/compatibility`](https://truelabel-dhrubo.azurewebsites.net/personal/compatibility) | Dual-basis nutrition & dietary compatibility checker (per-serving / per-100g) |
+| **Better-Fit Recommendations** | [`/personal/recommendations`](https://truelabel-dhrubo.azurewebsites.net/personal/recommendations) | Same-category, conflict-free food alternatives with transparent ranking |
+| **Watchlist** | [`/personal/watchlist`](https://truelabel-dhrubo.azurewebsites.net/personal/watchlist) | Saved foods with per-item mute and alert preferences |
+| **Scan History** | [`/personal/history`](https://truelabel-dhrubo.azurewebsites.net/personal/history) | Timestamped dossier and barcode checks |
+| **Notifications** | [`/personal/notifications`](https://truelabel-dhrubo.azurewebsites.net/personal/notifications) | Score changes, status bans, certificate expiries, recall alerts |
+| **Diet Plans** | [`/diet/plans`](https://truelabel-dhrubo.azurewebsites.net/diet/plans) | Personalized 7-day × 4-meal weekly diet plans with swaps & adherence |
+| **Safety Documents Registry** | [`/safety/documents`](https://truelabel-dhrubo.azurewebsites.net/safety/documents) | Verified lab reports and compliance certificates |
+| **Verify Manufacturer Licence** | [`/safety/licence/verify`](https://truelabel-dhrubo.azurewebsites.net/safety/licence/verify) | Cross-check BSTI, BFSA, FDA, and Halal licences |
+| **Standards & Methodology** | [`/about`](https://truelabel-dhrubo.azurewebsites.net/about) | Platform scoring methodology and transparency standards |
+| **Sign In** | [`/auth/login`](https://truelabel-dhrubo.azurewebsites.net/auth/login) | Access role-specific dashboards using the [demo accounts](#demo-accounts) |
 
 ---
 
-## Sprint 1 Video Demonstration
+<p align="center">
+  <img alt="TrueLabel landing page" src="./public/images/hero-landing.jpeg" width="760" style="max-width: 100%; border-radius: 10px;" />
+</p>
 
-Comprehensive video demonstration walking through TrueLabel's multi-stakeholder workflows, role-tailored dashboards, explainable 0–100 food quality scoring, Big-9 allergen profiling, compliance certificate verification, and community incident reporting:
-
-<div align="center">
-  <a href="https://youtu.be/E8ALHdqVbfQ" target="_blank" rel="noopener noreferrer">
-    <img src="https://img.youtube.com/vi/E8ALHdqVbfQ/maxresdefault.jpg" alt="TrueLabel Sprint 1 Demonstration Video Walkthrough" width="760" style="max-width: 100%; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.15);" />
-  </a>
-  <br /><br />
-  <p>
-    <a href="https://youtu.be/E8ALHdqVbfQ" target="_blank" rel="noopener noreferrer">
-      <img src="https://img.shields.io/badge/▶_Watch_Walkthrough_on_YouTube-E8ALHdqVbfQ-red?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch Sprint 1 Walkthrough on YouTube" />
-    </a>
-  </p>
-  <p>
-    <strong>Direct Link:</strong> <a href="https://youtu.be/E8ALHdqVbfQ">https://youtu.be/E8ALHdqVbfQ</a>
-  </p>
-</div>
+ **Home page** 
 
 ---
+
+## Sprint Status
+
+| Sprint | Status | Completed Features |
+| :---- | :---- | :---- |
+| **Sprint 1** | Done | F01 (food catalog discovery & management), F06 (certification & licence document data model & uploads), F11 (credibility-weighted food reviews), F13 (consumer safety/complaint reporting), F16 (food preference & allergen profile) |
+| **Sprint 2** | Done | F03 (ingredient, additive & allergen analysis), F04 (explainable 0–100 food quality score), F07 (batch, manufacturing date & expiry checker), N5 (community portal with expert Q&A), F17 (better-fit food recommendations), F18 (nutrition & dietary compatibility checker) |
+| **Sprint 3** | Planned | F05 (same-category food comparison), F21 (formulation & label change tracking), F08 (food recalls & safety alerts), N2 (harmful-intake detection), F12 (moderation workflow), F14 (report investigation & tracking), N4 (7-day diet plan generator) |
+| **Sprint 4** | Planned | F10 (food safety analytics dashboard), F24 (food-label OCR), N3 (recovery diet plan), end-to-end tests, documentation & demo video |
+
+> **Note:** N5, F17 and F18 were planned for Sprint 3 in the project proposal but were completed in Sprint 2; F11 and F13 were actually Sprint 1 features (completed in Sprint 1). This section reflects actual completion.
 
 ## Overview
 
@@ -228,7 +231,7 @@ TrueLabel/
 │   ├── push/onesignal/                 # Isolated OneSignal push service worker
 │   ├── sw.js                           # Grocery-aisle offline resilience service worker
 │   └── favicon.png                     # Site favicon
-└── test/                               # End-to-end integration test suites (6 E2E suites)
+└── test/                               # End-to-end integration test suites (7 E2E suites)
 ```
 
 ---
@@ -245,7 +248,7 @@ TrueLabel/
 | **File Storage** | Supabase Private Storage Bucket (`report-evidence`) with local private fallback |
 | **Authentication & Security** | `express-session`, `bcryptjs`, `class-validator`, CSRF Guard, RBAC RolesGuard |
 | **Testing** | Jest, `@nestjs/testing`, Supertest |
-| **Hosting** | Railway ([truelabel.up.railway.app](https://truelabel.up.railway.app/)) |
+| **Hosting** | Azure ([truelabel-dhrubo.azurewebsites.net](https://truelabel-dhrubo.azurewebsites.net/)) |
 
 ---
 
@@ -334,8 +337,8 @@ npm test
 npm run test:e2e
 ```
 
-- **51 unit test suites** (`432` unit tests in `src/**/*.spec.ts`)
-- **6 E2E integration test suites** (`29` E2E tests across `test/catalog.e2e-spec.ts`, `test/safety.e2e-spec.ts`, `test/personal-food.e2e-spec.ts`, `test/f17-recommendations.e2e-spec.ts`, `test/f18-compatibility.e2e-spec.ts`, `test/n4-diet-plan.e2e-spec.ts`)
+- **60 unit test suites** (`550` unit tests in `src/**/*.spec.ts`)
+- **7 E2E integration test suites** (`37` E2E tests across `test/catalog.e2e-spec.ts`, `test/safety.e2e-spec.ts`, `test/personal-food.e2e-spec.ts`, `test/f17-recommendations.e2e-spec.ts`, `test/f18-compatibility.e2e-spec.ts`, `test/n4-diet-plan.e2e-spec.ts`, `test/n5-community.e2e-spec.ts`)
 
 ---
 
@@ -367,10 +370,11 @@ npm run test:e2e
 
 Developed as part of **CSE470 — Software Engineering** at **BRAC University (Group 7)**, strictly adhering to MVC architectural discipline, role-based access boundaries, and automated verification.
 
-- **Sprint 1 Video Walkthrough:** [https://youtu.be/E8ALHdqVbfQ](https://youtu.be/E8ALHdqVbfQ)
-- **Live Deployment:** [https://truelabel.up.railway.app/](https://truelabel.up.railway.app/)
+- **Sprint 1 Video Walkthrough:** [https://ogsubmission.vercel.app/watch/T1Nv1JtUjvK](https://ogsubmission.vercel.app/watch/T1Nv1JtUjvK)
+- **Sprint 2 Video Walkthrough:** [https://ogsubmission.vercel.app/watch/KL-vlpaJzjt](https://ogsubmission.vercel.app/watch/KL-vlpaJzjt)
+- **Live Deployment:** [https://truelabel-dhrubo.azurewebsites.net/](https://truelabel-dhrubo.azurewebsites.net/)
 
 <div align="center">
   <br />
-  <sub>Built with care by Team TrueLabel &middot; <a href="https://truelabel.up.railway.app/">truelabel.up.railway.app</a> &middot; <a href="https://youtu.be/E8ALHdqVbfQ">Sprint 1 Video</a></sub>
+  <sub>Built with care by Team TrueLabel &middot; <a href="https://truelabel-dhrubo.azurewebsites.net/">truelabel-dhrubo.azurewebsites.net</a></sub>
 </div>
