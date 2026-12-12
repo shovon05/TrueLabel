@@ -280,10 +280,12 @@ Four one-week sprints, Saturday to Friday, each ending with an attainment report
 
 | Sprint | Measurable goal | Planned features |
 | :---- | :---- | :---- |
-| 1 | SRS approved; repository live; NestJS MVC skeleton, migrations, login and role guards working; food records created, searched, viewed. | F01 (A); F06 data model (B); review, report and post entities (C); F16 profile (D) |
-| 2 | Explainable score on food detail page; blog publishing works; users can log intake; manufacturers submit documents; consumers review and report. | F03, F04, N6 (A); F07, N1, F06 documents (B); F11, F13 (C); F16 warnings, F20 (D) |
-| 3 | Recalls reach watchers and trigger retroactive intake alerts; reports move through investigation; community portal live; diet plans and checkers work; label versions tracked. | F05, F21 (A); F06 verification, F08, N2 (B); F12, F14, N5 (C); F17, F18, N4 (D) |
-| 4 | Recovery plans, OCR, and analytics integrated; everything tested end to end; documentation, demo video, and AI-use statement completed. | F10 (B); F24 (C); N3 (D); integration fixes and tests (all) |
+| 1 | SRS approved; repository live; NestJS MVC skeleton, migrations, login and role guards working; food records created, searched, viewed. | **Done:** F01 (A); F06 data model & documents (B); F11, F13 (C); F16 profile (D) |
+| 2 | Explainable score on food detail page; batch & expiry checker; community portal live; compatibility checker and better-fit recommendations working. | **Done:** F03, F04 (A); F07 (B); N5 (C); F17, F18 (D) |
+| 3 | Recalls reach watchers and trigger retroactive intake alerts; reports move through investigation; label versions tracked; weekly diet plan generator working. | **Planned:** F05, F21 (A); F08, N2 (B); F12, F14 (C); N4 (D) |
+| 4 | Recovery plans, OCR, and analytics integrated; everything tested end to end; documentation, demo video, and AI-use statement completed. | **Planned:** F10 (B); F24 (C); N3 (D); integration fixes and tests (all) |
+
+> **Re-plan note (Sprints 1–2 actuals vs. original draft):** N5, F17 and F18 were originally planned for Sprint 3 but were completed in Sprint 2; F11 and F13 were actually Sprint 1 features (completed in Sprint 1). N6 (blog/vlog) and N1 (intake log) were not completed in Sprint 2 and remain unscheduled. Features marked **Done** are implemented, tested, and merged to `main`.
 
 Before all inputs exist, the score uses clearly labelled provisional values for verification, recall, or community components, replaced by stored records as features complete. Provisional values are never presented as verified facts.
 
