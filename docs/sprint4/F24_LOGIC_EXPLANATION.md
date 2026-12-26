@@ -24,7 +24,7 @@ Read alongside [file map](F24_FILE_MAP.md). The `src/areas/food-catalog/services
 
 ## 3. Image validation in two layers
 
-**Nest file:** `label-image-validation.service.ts` — `validate, detectType, pngDimensions, jpegDimensions`.  
+**Nest file:** `label-image-validation.service.ts` — `validate, detectType, pngDimensions, jpegDimensions`.
 **Python file:** `services/image_validation.py` — `identify_format, validate_dimensions, validate_and_decode`.
 
 **বাংলা:** JPEG নাম দিলেই সেটি ছবি হয় না। Buffer-এর প্রথম bytes-এ format signature দেখি, declared MIME-এর সাথে মিলাই, size ও header থেকে width/height পাই; truncated JPEG/PNG reject করি। Python আবার decode করে — ঠিকমতো image খুলতে না পারলে processing বন্ধ। Width × height বেশি হলে ছোট file-ও decompress করার সময় বিশাল memory নিতে পারে।
@@ -65,7 +65,7 @@ Read alongside [file map](F24_FILE_MAP.md). The `src/areas/food-catalog/services
 
 ## 7. Confidence calculation and fallback
 
-**Python:** `services/confidence_calculation.py` — `calculate_confidence`.  
+**Python:** `services/confidence_calculation.py` — `calculate_confidence`.
 **Nest:** `ocr-confidence-policy.service.ts` — `evaluate, manual`; `label-ocr.service.ts` — `extract`.
 
 **বাংলা:** valid শব্দগুলোর engine confidence যোগ করে সংখ্যা দিয়ে ভাগ করি, invalid/bad entry বাদ দিই। যেমন 80, 90, 70 হলে mean = 80। যদি কোনো valid confidence না থাকে ফল 0; confidence probability বা safety score নয়। 75 বা তার বেশি হলে review-ready, তার নিচে warning সহ edit, blank হলে manual. সবক্ষেত্রেই confirm আবশ্যক।
@@ -90,7 +90,7 @@ Read alongside [file map](F24_FILE_MAP.md). The `src/areas/food-catalog/services
 
 **বাংলা:** OCR ভুল করতে পারে, তাই text editable। Browser checkbox check না করলে form submit হয় না, কিন্তু server-ও check করে, কারণ browser request বদলানো যায়। Session-এ random token, user ID ও expiry থাকে। অন্য session/token বা expired challenge দিয়ে analysis হয় না। Corrected text-টাই পাঠানো হয়, original OCR text নয়।
 
-**English:** The initial GET and successful review path generate/reuse a cryptographically random 32-byte review token bound to account and session with a 30-minute expiration. Confirmation DTO requires literal `yes`, a 64-hex token and bounded nonblank text without unsupported control characters. Session challenge checks account, expiry and token; comparison is timing-safe. The orchestrator only calls analysis after the verify step. A legitimate user can still explicitly affirm manually entered text; the token is a workflow boundary, not proof they have examined the actual package. 
+**English:** The initial GET and successful review path generate/reuse a cryptographically random 32-byte review token bound to account and session with a 30-minute expiration. Confirmation DTO requires literal `yes`, a 64-hex token and bounded nonblank text without unsupported control characters. Session challenge checks account, expiry and token; comparison is timing-safe. The orchestrator only calls analysis after the verify step. A legitimate user can still explicitly affirm manually entered text; the token is a workflow boundary, not proof they have examined the actual package.
 
 **Input → output:** DTO + session challenge → authorized confirmed text or rejection. Tests: `confirm-label-text.dto.spec.ts`, `label-review-confirmation.service.spec.ts`, `label-ocr.service.spec.ts`.
 

@@ -1,8 +1,8 @@
 # F24 — Food-label OCR | Sprint 4 | Member C
 
-**Contributor:** Nusaiba Nusrat Zaman (Member C).  
-**Official project:** [TrueLabel](https://github.com/shovon05/TrueLabel).  
-**Feature branch:** [F24-food-label-ocr-nusaiba](https://github.com/CodeArtisanNNZ/TrueLabel/tree/F24-food-label-ocr-nusaiba).  
+**Contributor:** Nusaiba Nusrat Zaman (Member C).
+**Official project:** [TrueLabel](https://github.com/shovon05/TrueLabel).
+**Feature branch:** [F24-food-label-ocr-nusaiba](https://github.com/CodeArtisanNNZ/TrueLabel/tree/F24-food-label-ocr-nusaiba).
 **Scope:** F24 only. F10, N1 and N2, and shared production configuration are not part of this change.
 
 ## What this feature does

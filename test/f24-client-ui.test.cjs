@@ -3,7 +3,7 @@ const test = require('node:test');
 const { readFileSync } = require('node:fs');
 const path = require('node:path');
 const clientSource = readFileSync(path.join(__dirname, '../public/js/truelabel-label-ocr.js'), 'utf8');
-const assert=require("node:assert/strict"); const vm=require("node:vm"); 
+const assert=require("node:assert/strict"); const vm=require("node:vm");
 class Element {
   constructor(id) {
     this.id=id; this.value=''; this.textContent=''; this.disabled=false; this.checked=false; this.readOnly=false;

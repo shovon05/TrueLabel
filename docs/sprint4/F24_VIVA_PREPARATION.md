@@ -1,6 +1,6 @@
 # F24 viva preparation — 65 project-specific questions
 
-Member C — Nusaiba Nusrat Zaman.  
+Member C — Nusaiba Nusrat Zaman.
 **Practice method:** প্রথমে প্রশ্ন দেখে নিজে মুখে উত্তর দাও, তারপর উত্তর মেলাও। যেখানে file/method আছে, editor-এ খুলে ২–৩টি গুরুত্বপূর্ণ line নিজের ভাষায় বোঝাও। শুধু definition মুখস্থ করো না।
 
 ### 1. F24-এর মূল কাজ কী?

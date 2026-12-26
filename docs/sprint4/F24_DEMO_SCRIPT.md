@@ -48,4 +48,4 @@ Capture only what was actually exercised:
 - A representative invalid-file or unauthorized request rejection.
 - Actual automated test summary, build status, branch/PR (not a fabricated mock).
 
-If a screen or integration was not run, label it “not yet verified” and do not insert an invented screenshot. 
+If a screen or integration was not run, label it “not yet verified” and do not insert an invented screenshot.

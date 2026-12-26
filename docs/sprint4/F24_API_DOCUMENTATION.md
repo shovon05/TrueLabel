@@ -84,7 +84,7 @@ python -m pip install -r requirements.txt
 python -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-4. For authorized local photo testing only: set `OCR_ENABLED=true`, `OCR_SERVICE_URL=http://127.0.0.1:8000`, and the same `OCR_SERVICE_TOKEN` in Nest's local environment. Otherwise leave photo processing off. 
+4. For authorized local photo testing only: set `OCR_ENABLED=true`, `OCR_SERVICE_URL=http://127.0.0.1:8000`, and the same `OCR_SERVICE_TOKEN` in Nest's local environment. Otherwise leave photo processing off.
 5. From root, run `npm run build`, then `npm run start:dev`; sign in with a seeded, permitted local role and open `/catalog/label-ocr`. The repository's normal isolated DB setup/seed instructions apply. Test the fixtures from `ocr-service/tests/fixtures/`.
 6. Stop Python or return `OCR_ENABLED=false`, restart Nest as needed, and prove that manual entry still works. See [demo script](F24_DEMO_SCRIPT.md).
 
