@@ -10,6 +10,7 @@ import { FoodAlert } from '../../food-safety/models/food-alert.entity';
 import { FoodBatch } from '../../food-safety/models/food-batch.entity';
 import { FoodSafetyDocument } from '../../food-safety/models/food-safety-document.entity';
 import { Notification } from '../../personal-food/models/notification.entity';
+import { HarmfulIntakeAlert } from '../../diet/models/harmful-intake-alert.entity';
 import { AppCacheService } from '../../../common/cache/app-cache.service';
 import { DOMAIN_EVENTS } from '../../../common/events/domain-events';
 import { AnalyticsTab, QueryAnalyticsDto } from '../models/dto/query-analytics.dto';
@@ -93,6 +94,9 @@ export class AnalyticsService {
     private readonly engine: AnalyticsEngine,
     @Optional()
     private readonly cache?: AppCacheService,
+    @Optional()
+    @InjectRepository(HarmfulIntakeAlert)
+    private readonly harmfulAlertRepo?: Repository<HarmfulIntakeAlert>,
   ) {}
 
   /**
@@ -190,7 +194,7 @@ export class AnalyticsService {
     const cacheKey = `admin:analytics:${dateRange.startStr || 'any'}:${dateRange.endStr || 'any'}:${normalizedCategory.toLowerCase()}`;
 
     const compute = async (): Promise<AnalyticsSnapshotData> => {
-      const [products, reports, alerts, batches, documents, notifications, flaggedIngredients] =
+      const [products, reports, alerts, batches, documents, notifications, flaggedIngredients, realHarmfulAlerts] =
         await Promise.all([
           this.productRepo.find({
             select: ['id', 'name', 'brand', 'category', 'barcode', 'status', 'qualityScore'],
@@ -247,6 +251,11 @@ export class AnalyticsService {
             select: ['id', 'type', 'severity', 'createdAt'],
           }),
           this.fetchFlaggedIngredients(normalizedCategory),
+          this.harmfulAlertRepo
+            ? this.harmfulAlertRepo.find({
+                select: ['id', 'productId', 'severity', 'isAcknowledged', 'createdAt'],
+              })
+            : Promise.resolve(null),
         ]);
 
       const availableCategories = Array.from(
@@ -296,6 +305,15 @@ export class AnalyticsService {
           ? productMap
           : new Map<number, AnalyticsProductRecord>(scopedProducts.map((p) => [p.id, p]));
 
+      const scopedRealHarmfulAlerts = realHarmfulAlerts
+        ? realHarmfulAlerts.filter(
+            (h) =>
+              (normalizedCategory === 'all' ||
+                (h.productId ? productMap.has(h.productId) : false)) &&
+              this.engine.isWithinRange(h.createdAt, dateRange),
+          )
+        : null;
+
       return {
         dateRange,
         selectedCategory: normalizedCategory,
@@ -304,7 +322,9 @@ export class AnalyticsService {
         scores: this.engine.computeScoreDistribution(scopedProducts),
         recalls: this.engine.summarizeRecalls(scopedAlerts),
         documents: this.engine.summarizeDocuments(scopedDocuments),
-        harmfulIntake: this.engine.summarizeHarmfulIntakeAlerts(scopedNotifications),
+        harmfulIntake: scopedRealHarmfulAlerts
+          ? this.engine.summarizeRealHarmfulIntakeAlerts(scopedRealHarmfulAlerts)
+          : this.engine.summarizeHarmfulIntakeAlerts(scopedNotifications),
         flaggedFoodsAll: this.engine.buildTopFlaggedFoods(
           scopedReports,
           scopedAlerts,

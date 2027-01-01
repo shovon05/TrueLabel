@@ -168,6 +168,14 @@
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-700"></span>
                   Weekly Diet Plans
                 </a>
+                <a href="/diet/intake" class="flex items-center gap-2 px-4 py-2 hover:bg-slate-50 font-medium">
+                  <span class="w-1.5 h-1.5 rounded-full bg-sky-600"></span>
+                  Food Intake Log
+                </a>
+                <a href="/diet/alerts" class="flex items-center gap-2 px-4 py-2 hover:bg-slate-50 font-medium">
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                  Harmful-Intake Alerts
+                </a>
                 <a href="/safety/batches" class="flex items-center gap-2 px-4 py-2 hover:bg-slate-50 font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                   Batch &amp; Expiry Checker
@@ -465,6 +473,14 @@
         </a>
         <a href="/diet/plans" class="min-h-[44px] px-3 py-2.5 rounded-lg hover:bg-slate-100 hover:text-slate-950 flex items-center justify-between {{#if (eq activeNav 'diet')}}text-emerald-700 bg-emerald-50/80 font-extrabold{{/if}}">
           <span>Weekly Diet Plans</span>
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </a>
+        <a href="/diet/intake" class="min-h-[44px] px-3 py-2.5 rounded-lg hover:bg-slate-100 hover:text-slate-950 flex items-center justify-between {{#if (eq activeNav 'intake')}}text-sky-700 bg-sky-50/80 font-extrabold{{/if}}">
+          <span>Food Intake Log</span>
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </a>
+        <a href="/diet/alerts" class="min-h-[44px] px-3 py-2.5 rounded-lg hover:bg-slate-100 hover:text-slate-950 flex items-center justify-between {{#if (eq activeNav 'intake-alerts')}}text-rose-700 bg-rose-50/80 font-extrabold{{/if}}">
+          <span>Harmful-Intake Alerts</span>
           <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         </a>
         <a href="/personal/watchlist" class="min-h-[44px] px-3 py-2.5 rounded-lg hover:bg-slate-100 hover:text-slate-950 flex items-center justify-between {{#if (eq activeNav 'watchlist')}}text-emerald-700 bg-emerald-50/80 font-extrabold{{/if}}">

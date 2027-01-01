@@ -195,7 +195,7 @@ export interface HarmfulIntakeProxySummary {
   count: number;
   criticalCount: number;
   warningCount: number;
-  isProvisional: true;
+  isProvisional: boolean;
   label: string;
   explanation: string;
 }
@@ -588,6 +588,27 @@ export class AnalyticsEngine {
       rejected,
       avgReviewHours,
       avgReviewLabel: this.formatDuration(avgReviewHours),
+    };
+  }
+
+  /**
+   * Count real N2 HarmfulIntakeAlert records (or fall back to recall_alert notifications proxy).
+   */
+  summarizeRealHarmfulIntakeAlerts(
+    alerts: Array<{ severity: string; isAcknowledged?: boolean }>,
+  ): HarmfulIntakeProxySummary {
+    const criticalCount = alerts.filter((a) => a.severity === 'critical').length;
+    const warningCount = alerts.filter((a) => a.severity === 'warning').length;
+    const activeCount = alerts.filter((a) => !a.isAcknowledged).length;
+
+    return {
+      count: alerts.length,
+      criticalCount,
+      warningCount,
+      isProvisional: false,
+      label: `${activeCount} active (${criticalCount} critical)`,
+      explanation:
+        'Live count calculated directly from N2 harmful_intake_alerts records (allergen conflicts, F08 recalls, F07 batch flags/expiry, and daily nutrient threshold alerts).',
     };
   }
 

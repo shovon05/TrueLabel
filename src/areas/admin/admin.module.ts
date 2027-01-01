@@ -8,6 +8,7 @@ import { FoodAlert } from '../food-safety/models/food-alert.entity';
 import { FoodBatch } from '../food-safety/models/food-batch.entity';
 import { FoodSafetyDocument } from '../food-safety/models/food-safety-document.entity';
 import { Notification } from '../personal-food/models/notification.entity';
+import { HarmfulIntakeAlert } from '../diet/models/harmful-intake-alert.entity';
 import { RuleManagementService } from './services/rule-management.service';
 import { AnalyticsEngine } from './services/analytics.engine';
 import { AnalyticsService } from './services/analytics.service';
@@ -27,6 +28,7 @@ import { FoodCatalogModule } from '../food-catalog/food-catalog.module';
       FoodBatch,
       FoodSafetyDocument,
       Notification,
+      HarmfulIntakeAlert,
     ]),
     FoodCatalogModule,
   ],

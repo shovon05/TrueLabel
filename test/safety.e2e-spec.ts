@@ -161,10 +161,26 @@ describe('Food Safety & Licences (E2E Integration Test - F06)', () => {
 
     const htmlRes = await adminAgent.get('/admin/analytics').expect(200);
     expect(htmlRes.text).toContain('Food safety analytics');
-    expect(htmlRes.text).toContain('Provisional metric notice');
+    expect(htmlRes.text).toContain('harmful_intake_alerts');
 
     const csvRes = await adminAgent.get('/admin/analytics/export').expect(200);
     expect(csvRes.headers['content-type']).toContain('text/csv');
     expect(csvRes.text).toContain('TrueLabel Food Safety Analytics Export');
+  });
+
+  // Features N1 & N2: Food intake log & harmful-intake alerts
+  it('GET /diet/intake and /diet/alerts should enforce consumer auth (401 unauth, 200 consumer)', async () => {
+    await request(app.getHttpServer()).get('/diet/intake').expect(401);
+    await request(app.getHttpServer()).get('/diet/alerts').expect(401);
+
+    const consumerAgent = request.agent(app.getHttpServer());
+    await consumerAgent.get('/auth/switch-role/consumer').expect(302);
+
+    const intakeRes = await consumerAgent.get('/diet/intake').expect(200);
+    expect(intakeRes.text).toContain('Food intake log');
+    expect(intakeRes.text).toContain('unknown');
+
+    const alertsRes = await consumerAgent.get('/diet/alerts').expect(200);
+    expect(alertsRes.text).toContain('Harmful-intake alerts');
   });
 });
