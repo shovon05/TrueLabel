@@ -46,6 +46,8 @@ import { DietModule } from './areas/diet/diet.module';
 import { DietTemplate } from './areas/diet/models/diet-template.entity';
 import { DietPlan } from './areas/diet/models/diet-plan.entity';
 import { DietPlanItem } from './areas/diet/models/diet-plan-item.entity';
+import { IntakeLog } from './areas/diet/models/intake-log.entity';
+import { HarmfulIntakeAlert } from './areas/diet/models/harmful-intake-alert.entity';
 import { ContentModule } from './areas/content/content.module';
 import { BlogPost } from './areas/content/models/blog-post.entity';
 import { BlogCategory } from './areas/content/models/blog-category.entity';
@@ -88,6 +90,8 @@ import { BlogCategory } from './areas/content/models/blog-category.entity';
       DietTemplate,
       DietPlan,
       DietPlanItem,
+      IntakeLog,
+      HarmfulIntakeAlert,
       BlogPost,
       BlogCategory,
     ]),

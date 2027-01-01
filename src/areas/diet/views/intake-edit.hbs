@@ -1,0 +1,105 @@
+<!-- Feature N1: Owner-only edit form for an intake log entry -->
+<div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+  <header class="space-y-2 border-b border-slate-200 dark:border-slate-800 pb-5">
+    <a href="/diet/intake?date={{entry.eatenDateIso}}" class="inline-flex items-center text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
+      Back to intake log
+    </a>
+    <h1 class="text-2xl sm:text-3xl font-display font-extrabold text-slate-950 dark:text-white tracking-tight">
+      Edit logged food
+    </h1>
+    <p class="text-sm text-slate-600 dark:text-slate-300">
+      {{#if entry.isCatalog}}
+        Catalog food: <strong>{{entry.foodName}}</strong>. Updating the portion size automatically re-scales nutrition facts while keeping missing nutrients as unknown.
+      {{else}}
+        Manual entry. Leave any nutrient blank to keep it recorded as unknown.
+      {{/if}}
+    </p>
+  </header>
+
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-7">
+    <form method="POST" action="/diet/intake/{{entry.id}}" class="space-y-4">
+      <input type="hidden" name="_csrf" value="{{csrfToken}}" />
+
+      {{#if entry.isManual}}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label for="foodName" class="block text-xs font-semibold text-slate-800 dark:text-slate-200">Food name</label>
+            <input type="text" id="foodName" name="foodName" value="{{entry.foodName}}" required maxlength="200" class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100" />
+          </div>
+          <div class="space-y-1">
+            <label for="brand" class="block text-xs font-semibold text-slate-800 dark:text-slate-200">Brand / kitchen</label>
+            <input type="text" id="brand" name="brand" value="{{entry.brand}}" maxlength="150" class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100" />
+          </div>
+        </div>
+      {{/if}}
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="space-y-1">
+          <label for="mealSlot" class="block text-xs font-semibold text-slate-800 dark:text-slate-200">Meal slot</label>
+          <select id="mealSlot" name="mealSlot" class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100">
+            <option value="breakfast" {{#if (eq entry.mealSlot 'breakfast')}}selected{{/if}}>Breakfast</option>
+            <option value="lunch" {{#if (eq entry.mealSlot 'lunch')}}selected{{/if}}>Lunch</option>
+            <option value="dinner" {{#if (eq entry.mealSlot 'dinner')}}selected{{/if}}>Dinner</option>
+            <option value="snack" {{#if (eq entry.mealSlot 'snack')}}selected{{/if}}>Snack</option>
+          </select>
+        </div>
+
+        <div class="space-y-1">
+          <label for="portionGrams" class="block text-xs font-semibold text-slate-800 dark:text-slate-200">Portion (g / ml)</label>
+          <input type="number" step="0.5" min="1" max="5000" id="portionGrams" name="portionGrams" value="{{entry.portionGrams}}" required class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-mono text-slate-900 dark:text-slate-100" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="space-y-1">
+          <label for="eatenAt" class="block text-xs font-semibold text-slate-800 dark:text-slate-200">Date eaten</label>
+          <input type="date" id="eatenAt" name="eatenAt" value="{{entry.eatenDateIso}}" class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-mono text-slate-900 dark:text-slate-100" />
+        </div>
+        <div class="space-y-1">
+          <label for="batchCode" class="block text-xs font-semibold text-slate-800 dark:text-slate-200">Batch code (optional)</label>
+          <input type="text" id="batchCode" name="batchCode" value="{{entry.batchCode}}" maxlength="80" class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-mono text-slate-900 dark:text-slate-100" />
+        </div>
+      </div>
+
+      {{#if entry.isManual}}
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div class="space-y-1">
+            <label for="caloriesKcal" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">Energy (kcal)</label>
+            <input type="number" step="0.1" min="0" id="caloriesKcal" name="caloriesKcal" value="{{entry.caloriesKcal}}" placeholder="unknown" class="w-full min-h-[44px] px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-mono text-slate-900 dark:text-slate-100" />
+          </div>
+          <div class="space-y-1">
+            <label for="sugarsG" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">Sugars (g)</label>
+            <input type="number" step="0.1" min="0" id="sugarsG" name="sugarsG" value="{{entry.sugarsG}}" placeholder="unknown" class="w-full min-h-[44px] px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-mono text-slate-900 dark:text-slate-100" />
+          </div>
+          <div class="space-y-1">
+            <label for="sodiumMg" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">Sodium (mg)</label>
+            <input type="number" step="0.1" min="0" id="sodiumMg" name="sodiumMg" value="{{entry.sodiumMg}}" placeholder="unknown" class="w-full min-h-[44px] px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-mono text-slate-900 dark:text-slate-100" />
+          </div>
+          <div class="space-y-1">
+            <label for="saturatedFatG" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">Sat. fat (g)</label>
+            <input type="number" step="0.1" min="0" id="saturatedFatG" name="saturatedFatG" value="{{entry.saturatedFatG}}" placeholder="unknown" class="w-full min-h-[44px] px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-mono text-slate-900 dark:text-slate-100" />
+          </div>
+          <div class="space-y-1">
+            <label for="proteinG" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">Protein (g)</label>
+            <input type="number" step="0.1" min="0" id="proteinG" name="proteinG" value="{{entry.proteinG}}" placeholder="unknown" class="w-full min-h-[44px] px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-mono text-slate-900 dark:text-slate-100" />
+          </div>
+          <div class="space-y-1">
+            <label for="fiberG" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300">Fiber (g)</label>
+            <input type="number" step="0.1" min="0" id="fiberG" name="fiberG" value="{{entry.fiberG}}" placeholder="unknown" class="w-full min-h-[44px] px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-mono text-slate-900 dark:text-slate-100" />
+          </div>
+        </div>
+      {{/if}}
+
+      <div class="space-y-1">
+        <label for="notes" class="block text-xs font-semibold text-slate-800 dark:text-slate-200">Notes</label>
+        <textarea id="notes" name="notes" rows="3" maxlength="500" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100">{{entry.notes}}</textarea>
+      </div>
+
+      <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
+        <a href="/diet/intake?date={{entry.eatenDateIso}}" class="tl-btn tl-btn-secondary justify-center">Cancel</a>
+        <button type="submit" class="tl-btn tl-btn-primary justify-center">Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>

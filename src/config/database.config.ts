@@ -24,6 +24,8 @@ import { FoodRule } from '../areas/admin/models/food-rule.entity';
 import { DietTemplate } from '../areas/diet/models/diet-template.entity';
 import { DietPlan } from '../areas/diet/models/diet-plan.entity';
 import { DietPlanItem } from '../areas/diet/models/diet-plan-item.entity';
+import { IntakeLog } from '../areas/diet/models/intake-log.entity';
+import { HarmfulIntakeAlert } from '../areas/diet/models/harmful-intake-alert.entity';
 import { BlogPost } from '../areas/content/models/blog-post.entity';
 import { BlogCategory } from '../areas/content/models/blog-category.entity';
 
@@ -72,6 +74,8 @@ export const ALL_ENTITIES = [
   DietTemplate,
   DietPlan,
   DietPlanItem,
+  IntakeLog,
+  HarmfulIntakeAlert,
   BlogPost,
   BlogCategory,
 ];

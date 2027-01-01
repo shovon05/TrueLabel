@@ -2022,3 +2022,59 @@
 - Baseline 75 suites / 662 unit tests; final 88 suites / 734 tests passed, build/typecheck passed; Python 56 tests (Ruff checks passed), client 7 tests passed. Genuine F24 HTTP E2E 8/8 passed (clean confidence 81.31, blurred 47.29); full regression 55/57 with N6 related-foods and N3 HTTP 200/201 failures reproduced on unmodified upstream. Actual Chromium clean 93.71 / degraded 36.79, corrected and fallback flow passed; 5 upload and 5 result viewport sizes verified. Screenshots and test evidence in docs/sprint4.
 - F12/F14 original migration and SQL.js integration verified; production PostgreSQL application status unverified. Python/Tesseract academic exception eligibility and approved staging/private OCR deployment remain separate release gates. Default photo OCR OFF; manual entry works.
 - Bilingual documentation, exact file map with source lines, 65 viva Q/A, six Mermaid flows, demo checklist, code-quality review and AI-assisted work disclosure in `docs/sprint4/`. AI helped implement, test and document; contributor should review and independently explain the implementation before submission.
+
+---
+
+### Entry 095 | 2027-01-01 16:47:13 +06:00 | Feature F10: Food Safety Analytics Dashboard
+
+**What**: Implemented **Feature F10 (Food safety analytics dashboard / FR8)** on branch `F10` (branched from `F08` at `a01221a` because F10 aggregates F08 `FoodAlert` recall counts, per `GIT_WORKFLOW_GUIDE.md`), following `PROJECT_RULES.md` and the `frontend-design` skill:
+1. **DTO & Pure Domain Engine (`src/areas/admin/`)**:
+   - Created `QueryAnalyticsDto` (`models/dto/query-analytics.dto.ts`) validating `startDate`, `endDate`, `category`, `tab` (`foods` | `ingredients` | `recalls`), `page`, and `limit` (max 50).
+   - Built pure zero-DB `AnalyticsEngine` (`services/analytics.engine.ts`) implementing strict `YYYY-MM-DD` date-range resolution (rejecting rollovers like `2026-02-30` and reversed windows with user warnings), complaint aggregation by status and category, average first-response time calculation (`history` timestamps with `updatedAt` fallback), quality score tier distribution & category averages, F08 recall/advisory counts & closure duration, F06 document review turnaround, honest **provisional N2 proxy** (`recall_alert` notification count labeled provisional pending N2 `HarmfulIntakeAlert`), multi-signal flagged food ranking (complaints + alerts + recalled/suspicious batches), case-insensitive flagged ingredient deduplication/hazard escalation, recall timeline formatting, and RFC 4180 CSV export with spreadsheet formula-injection neutralization.
+2. **Orchestrator Service, Controller & Module (`src/areas/admin/`)**:
+   - Built `AnalyticsService` (`services/analytics.service.ts`) executing concurrent `Promise.all` explicit-projection queries across existing normalized repositories (no schema migration required), tab-aware pagination (`PaginatedAnalyticsList<T>`), SQL-pushed flagged ingredient filtering, 2-minute caching, and `@OnEvent` cache invalidation across `PRODUCT_CHANGED`, `PRODUCT_DELETED`, `REPORT_CHANGED`, `REPORT_CONFIRMED`, `RECALL_CHANGED`, `SCORING_CHANGED`, `DOCUMENT_CHANGED`, and `RULES_CHANGED`.
+   - Built thin RBAC-guarded `AnalyticsController` (`controllers/analytics.controller.ts`) exposing `GET /admin/analytics` and `GET /admin/analytics/export` (`@Roles('admin')`).
+   - Registered `FoodReport`, `FoodProduct`, `Ingredient`, `FoodAlert`, `FoodBatch`, `FoodSafetyDocument`, `Notification`, `AnalyticsController`, `AnalyticsEngine`, and `AnalyticsService` in `AdminModule` (`admin.module.ts`).
+3. **Frontend Design & Navigation**:
+   - Created `src/areas/admin/views/analytics.hbs` styled as a regulatory surveillance ledger (sentence-case editorial header, date/category filter bar, connected hairline 5-column KPI strip, asymmetric 7/5 bar breakdown split, tabbed paginated evidence ledger with `>=44px` touch targets, dark-mode parity, honest provisional N2 notice, and statutory disclaimer — no all-caps eyebrows, gradient washes, or uniform SaaS card grids).
+   - Updated `src/shared/views/partials/_pagination.hbs` to preserve `startDate`, `endDate`, and `tab` params.
+   - Added **Safety analytics** links in `src/areas/identity/views/dashboard/admin.hbs` and `src/shared/views/partials/navbar.hbs` (desktop dropdown and mobile drawer).
+4. **Tests**:
+   - Added unit test suites `analytics.engine.spec.ts`, `analytics.service.spec.ts`, and `analytics.controller.spec.ts`.
+   - Added F10 RBAC and CSV smoke E2E checks (`GET /admin/analytics` 401/403/200 and `GET /admin/analytics/export` 200 CSV) to `test/safety.e2e-spec.ts`.
+- **Verification**:
+  - `./node_modules/.bin/tsc --noEmit`: Passed (exit code 0).
+  - `npm run build` (`build:css` + `nest build`): Passed (exit code 0; rebuilt `public/css/tailwind.min.css`).
+  - `npm test`: **70/71 unit test suites passed, 636/637 tests passed** (all 3 new F10 suites passed; 1 pre-existing F06 fixture in `src/areas/food-safety/services/document.service.spec.ts` failed because hard-coded `mockLicence.expiryDate: '2027-01-01'` reached today's date).
+  - `DB_TYPE=sqljs NODE_ENV=test DB_DATABASE=:memory: npx jest --config ./test/jest-e2e.json --runInBand safety.e2e-spec.ts`: **8/11 passed** (both new F10 E2E tests and both F08 E2E tests passed; 3 pre-existing F06 assertions failed only because `:memory:` starts unseeded).
+
+---
+
+### Entry 096 | 2027-01-01 17:49:27 +06:00 | Features N1 & N2: Food Intake Log & Harmful-Intake Detection (+ Live F10 Integration)
+
+**What**: Implemented **Feature N1 (Food intake log)** and **Feature N2 (Harmful-intake detection)** inside `src/areas/diet/` on top of the current working tree (no commit performed per user directive), and connected live N2 `HarmfulIntakeAlert` rows directly into **F10 Safety Analytics**:
+1. **Entities, DTOs & Migration (`src/areas/diet/models/`, `database/migrations/`)**:
+   - Created `IntakeLog` entity (`intake_logs`) with nullable nutrient columns (`caloriesKcal`, `sugarsG`, `sodiumMg`, `saturatedFatG`, `proteinG`, `fiberG`) so unknown nutrition values stay `NULL` (`"unknown"`) and are **never counted as zero**, optional `batchCode`, `sql.js`-compatible `eatenAt` date column, and indexes on `userId`, `productId`, `batchCode`, and `eatenAt`.
+   - Created `HarmfulIntakeAlert` entity (`harmful_intake_alerts`) capturing `triggerType` (`allergen_conflict`, `recall_alert`, `batch_hazard`, `nutrient_threshold`), `severity`, `triggerRule`, `reason`, `sourceRef` deduplication key, `showMedicalHelp`, and acknowledgement audit state (`isAcknowledged`, `acknowledgedAt`).
+   - Created `CreateIntakeLogDto`, `UpdateIntakeLogDto`, `QueryIntakeLogsDto`, and `QueryHarmfulAlertsDto` (`models/dto/intake-log.dto.ts`).
+   - Added idempotent SQL migration `database/migrations/20270101_n1_n2_intake_and_alerts.sql`.
+2. **Pure Zero-DB Engines (`src/areas/diet/services/`)**:
+   - Built `IntakeCalculatorEngine` (`intake-calculator.engine.ts`) for strict `YYYY-MM-DD` day parsing, portion scaling of catalog per-100g/ml facts (with Salt→Sodium mg and kJ→kcal conversion), manual nutrient normalization preserving `null`, honest daily summary totals (`"unknown"` / `"(+N unknown)"` instead of zero), and view formatting.
+   - Built `HarmfulIntakeEngine` (`harmful-intake.engine.ts`) implementing all 4 trigger rules: F16 allergen conflicts (`showMedicalHelp: true`), F08 recall/advisory matching by product + batch or date window (`showMedicalHelp: true` for recalls/critical), F07 recalled/suspicious/expired batch detection (`showMedicalHelp: true` for recalled/suspicious), and daily known nutrient threshold exceedance (never treating unknown as zero).
+3. **Orchestrator Services, Event Listener & Controller (`src/areas/diet/`)**:
+   - Built `HarmfulIntakeService` (`harmful-intake.service.ts`) evaluating all 4 triggers on write, listening to `@OnEvent(DOMAIN_EVENTS.RECALL_CHANGED)` to retroactively scan past `intake_logs` and notify affected users, plus owner-only DB-paginated alert inbox and acknowledgement.
+   - Built `IntakeService` (`intake.service.ts`) enforcing strict owner-only privacy on view, edit, and delete, re-scaling catalog nutrients on edit, and returning paginated daily dashboards.
+   - Built `IntakeController` (`controllers/intake.controller.ts`) exposing consumer-guarded routes: `GET /diet/intake`, `POST /diet/intake`, `GET /diet/intake/:id/edit`, `POST /diet/intake/:id`, `POST /diet/intake/:id/delete`, `GET /diet/alerts`, and `POST /diet/alerts/:id/acknowledge`.
+   - Registered `IntakeLog` and `HarmfulIntakeAlert` in `DietModule`, `src/config/database.config.ts`, and `src/app.module.ts`.
+4. **Views, Navigation & Live F10 Analytics Upgrade**:
+   - Created `src/areas/diet/views/intake.hbs`, `intake-edit.hbs`, and `alerts.hbs` following `frontend-design` (calm clinical notebook aesthetic, connected hairline nutrient strip with italic `"unknown"` states, prominent medical-help callouts, active-voice CTAs, dark-mode parity, `>=44px` touch targets, disclaimers).
+   - Added **Food Intake Log** and **Harmful-Intake Alerts** links to `src/shared/views/partials/navbar.hbs` (consumer dropdown & mobile drawer).
+   - Upgraded **F10 Analytics** (`admin.module.ts`, `analytics.engine.ts`, `analytics.service.ts`, `analytics.hbs`) to read real `HarmfulIntakeAlert` records (`Live N2`, `isProvisional: false`) with provisional proxy fallback only when repository is absent.
+5. **Tests**:
+   - Added 5 unit test suites: `intake-calculator.engine.spec.ts`, `harmful-intake.engine.spec.ts`, `harmful-intake.service.spec.ts`, `intake.service.spec.ts`, and `intake.controller.spec.ts`.
+   - Added N1/N2 consumer RBAC & rendering checks and updated F10 assertion in `test/safety.e2e-spec.ts`.
+- **Verification**:
+  - `./node_modules/.bin/tsc --noEmit`: Passed (exit code 0).
+  - `npm run build` (`build:css` + `nest build`): Passed (exit code 0; rebuilt `public/css/tailwind.min.css`).
+  - `npm test`: **75/76 unit test suites passed, 652/653 tests passed** (all 5 new N1/N2 suites and all 3 F10 suites passed; only pre-existing F06 `document.service.spec.ts` `mockLicence.expiryDate: '2027-01-01'` failed).
+  - Note: No commit performed per user request.

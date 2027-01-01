@@ -172,6 +172,14 @@
                   <span class="w-1.5 h-1.5 rounded-full bg-sky-600"></span>
                   Recovery Diet Plans
                 </a>
+                <a href="/diet/intake" class="flex items-center gap-2 px-4 py-2 hover:bg-slate-50 font-medium">
+                  <span class="w-1.5 h-1.5 rounded-full bg-sky-600"></span>
+                  Food Intake Log
+                </a>
+                <a href="/diet/alerts" class="flex items-center gap-2 px-4 py-2 hover:bg-slate-50 font-medium">
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                  Harmful-Intake Alerts
+                </a>
                 <a href="/safety/batches" class="flex items-center gap-2 px-4 py-2 hover:bg-slate-50 font-medium">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                   Batch &amp; Expiry Checker
@@ -251,6 +259,10 @@
                 <a href="/admin/diet-templates" class="flex items-center gap-2 px-4 py-2 hover:bg-slate-50 font-semibold text-sky-900">
                   <span class="w-2 h-2 rounded-full bg-sky-600"></span>
                   Diet Templates &amp; Review
+                </a>
+                <a href="/admin/analytics" class="flex items-center gap-2 px-4 py-2 hover:bg-slate-50 font-semibold text-slate-900 dark:text-slate-100">
+                  <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+                  Safety Analytics
                 </a>
                 <a href="/community/content-flags" class="flex items-center gap-2 px-4 py-2 hover:bg-slate-50 font-semibold text-rose-900">
                   <span class="w-2 h-2 rounded-full bg-rose-600"></span>
@@ -479,6 +491,14 @@
           <span>Recovery Diet Plans</span>
           <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         </a>
+        <a href="/diet/intake" class="min-h-[44px] px-3 py-2.5 rounded-lg hover:bg-slate-100 hover:text-slate-950 flex items-center justify-between {{#if (eq activeNav 'intake')}}text-sky-700 bg-sky-50/80 font-extrabold{{/if}}">
+          <span>Food Intake Log</span>
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </a>
+        <a href="/diet/alerts" class="min-h-[44px] px-3 py-2.5 rounded-lg hover:bg-slate-100 hover:text-slate-950 flex items-center justify-between {{#if (eq activeNav 'intake-alerts')}}text-rose-700 bg-rose-50/80 font-extrabold{{/if}}">
+          <span>Harmful-Intake Alerts</span>
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </a>
         <a href="/personal/watchlist" class="min-h-[44px] px-3 py-2.5 rounded-lg hover:bg-slate-100 hover:text-slate-950 flex items-center justify-between {{#if (eq activeNav 'watchlist')}}text-emerald-700 bg-emerald-50/80 font-extrabold{{/if}}">
           <span>Food Watchlist</span>
           <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
@@ -596,6 +616,13 @@
           <span class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-sky-500"></span>
             Diet Templates
+          </span>
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </a>
+        <a href="/admin/analytics" class="min-h-[44px] px-3 py-2.5 rounded-lg hover:bg-slate-100 hover:text-slate-950 flex items-center justify-between {{#if (eq activeNav 'analytics')}}text-rose-700 bg-rose-50/80 font-extrabold{{/if}}">
+          <span class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            Safety Analytics
           </span>
           <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         </a>
