@@ -50,7 +50,7 @@ function configurePostgresUtcTimestamps(): void {
   pg.types.setTypeParser(1114, parsePostgresTimestampAsUtc);
 }
 
-const ALL_ENTITIES = [
+export const ALL_ENTITIES = [
   User,
   FoodProduct,
   Ingredient,

@@ -22,6 +22,9 @@ import { HarmfulIntakeEngine } from './services/harmful-intake.engine';
 import { HarmfulIntakeService } from './services/harmful-intake.service';
 import { IntakeService } from './services/intake.service';
 import { IntakeController } from './controllers/intake.controller';
+import { RecoveryDietEngine } from './services/recovery-diet.engine';
+import { RecoveryDietService } from './services/recovery-diet.service';
+import { RecoveryDietController } from './controllers/recovery-diet.controller';
 
 @Module({
   imports: [
@@ -41,10 +44,12 @@ import { IntakeController } from './controllers/intake.controller';
     ]),
     PersonalFoodModule,
   ],
-  controllers: [DietPlanController, IntakeController],
+  controllers: [DietPlanController, RecoveryDietController, IntakeController],
   providers: [
     DietGeneratorEngine,
     DietPlanService,
+    RecoveryDietEngine,
+    RecoveryDietService,
     IntakeCalculatorEngine,
     HarmfulIntakeEngine,
     HarmfulIntakeService,
@@ -53,6 +58,8 @@ import { IntakeController } from './controllers/intake.controller';
   exports: [
     DietGeneratorEngine,
     DietPlanService,
+    RecoveryDietEngine,
+    RecoveryDietService,
     IntakeCalculatorEngine,
     HarmfulIntakeEngine,
     HarmfulIntakeService,

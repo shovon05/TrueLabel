@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { FoodRule } from './models/food-rule.entity';
+import { DietTemplate } from '../diet/models/diet-template.entity';
 import { FoodReport } from '../community/models/food-report.entity';
 import { FoodProduct } from '../food-catalog/models/food-product.entity';
 import { Ingredient } from '../food-catalog/models/ingredient.entity';
@@ -10,10 +11,12 @@ import { FoodSafetyDocument } from '../food-safety/models/food-safety-document.e
 import { Notification } from '../personal-food/models/notification.entity';
 import { HarmfulIntakeAlert } from '../diet/models/harmful-intake-alert.entity';
 import { RuleManagementService } from './services/rule-management.service';
+import { DietTemplateService } from './services/diet-template.service';
 import { AnalyticsEngine } from './services/analytics.engine';
 import { AnalyticsService } from './services/analytics.service';
 import { AdminRulesController } from './controllers/admin-rules.controller';
 import { AdminScoringController } from './controllers/admin-scoring.controller';
+import { AdminDietTemplatesController } from './controllers/admin-diet-templates.controller';
 import { AnalyticsController } from './controllers/analytics.controller';
 import { FoodCatalogModule } from '../food-catalog/food-catalog.module';
 
@@ -21,6 +24,7 @@ import { FoodCatalogModule } from '../food-catalog/food-catalog.module';
   imports: [
     TypeOrmModule.forFeature([
       FoodRule,
+      DietTemplate,
       FoodReport,
       FoodProduct,
       Ingredient,
@@ -32,8 +36,18 @@ import { FoodCatalogModule } from '../food-catalog/food-catalog.module';
     ]),
     FoodCatalogModule,
   ],
-  controllers: [AdminRulesController, AdminScoringController, AnalyticsController],
-  providers: [RuleManagementService, AnalyticsEngine, AnalyticsService],
-  exports: [RuleManagementService, AnalyticsService],
+  controllers: [
+    AdminRulesController,
+    AdminScoringController,
+    AdminDietTemplatesController,
+    AnalyticsController,
+  ],
+  providers: [
+    RuleManagementService,
+    DietTemplateService,
+    AnalyticsEngine,
+    AnalyticsService,
+  ],
+  exports: [RuleManagementService, DietTemplateService, AnalyticsService],
 })
 export class AdminModule {}

@@ -1986,6 +1986,45 @@
 
 ---
 
+### [2026-12-25 15:25:35 +06:00] Group D Hardening (F16, F17, F18, F20, N4), Admin/Inspector DietTemplate UI & Feature N3 (Recovery Diet Plan)
+
+- **Components / Features**: `F16`, `F17`, `F18`, `F20`, `N4`, `N3`, `Admin/Inspector DietTemplate Governance`.
+- **Phase 1 — Group D Gaps & Bugs Resolved**:
+  - Enforced `@UseGuards(AuthenticatedGuard, RolesGuard)` + `@Roles('consumer', 'admin')` on `POST /personal/profile` (`src/areas/personal-food/controllers/preference.controller.ts`).
+  - Added `Kosher` (`checkKosher`) to `STANDARD_DIETS` and hardened `checkVegan`, `checkGlutenFree`, and `checkDairyFree` in `ConflictEvaluatorService` so contradicting ingredients are flagged even when a product declares those dietary tags.
+  - Fixed `DietPlanService.getUserPlans()` out-of-range page clamping (re-queries clamped last page when `page > totalPages && total > 0`) and raised `loadActiveHydratedProducts()` cap from `60` to `120`.
+  - Added informational/medical disclaimers to `src/areas/personal-food/views/recommendations.hbs` and `src/areas/diet/views/swap.hbs`.
+- **Phase 2 — F20 Cron Jobs (`@nestjs/schedule`)**:
+  - Installed `@nestjs/schedule@^4.1.2`, registered `ScheduleModule.forRoot()` in `src/app.module.ts`, and implemented `F20AlertSchedulerService` (`f20-cert-expiry-sync` daily at 08:00 and `f20-weekly-digest` Mondays at 09:00 with per-user error isolation, overlap guards, and `DISABLE_CRON=true` opt-out).
+- **Phase 3 — Admin/Inspector `DietTemplate` Governance UI & Seeds**:
+  - Extended `DietTemplate` (`targetCondition`, `durationDays`, `reviewedByUserId`, `reviewedAt`) and seeded 4 approved `recovery` templates (`recovery_sodium_overload`, `recovery_sugar_overload`, `recovery_saturated_fat_overload`, `recovery_calorie_overload`) in `src/config/seeds/diet-templates.seed.ts`.
+  - Implemented `DietTemplateService`, `AdminDietTemplatesController` (`/admin/diet-templates`: Inspector & Admin view/review, Admin create/toggle), and `src/areas/admin/views/diet-templates.hbs` with pagination and navigation links.
+- **Phase 4 — Feature N3 (Recovery Diet Plan)**:
+  - Extended `DietPlan` with nullable recovery columns (`durationDays`, `triggerType`, `triggerAlertRef`, `triggerSummary`, `templateNameSnapshot`, `templateCitationSnapshot`) and added `DOMAIN_EVENTS.HARMFUL_INTAKE_ALERT_CREATED` + `HarmfulIntakeAlertEvent` contract in `src/common/events/domain-events.ts` for future Member B `N2` hookup.
+  - Implemented pure zero-DB `RecoveryDietEngine`, orchestrator `RecoveryDietService` (with `@OnEvent` N2 hook), thin `RecoveryDietController` (`/diet/recovery`), and views (`recovery.hbs`, `recovery-detail.hbs`, `medical-help.hbs`) plus navigation links.
+  - Safety gates strictly block plan generation and show urgent **"Seek medical help"** guidance for `allergen_reaction`, `recall_contamination`, and `expired_or_flagged_batch` alerts, block underage (`<18`) users, enforce `1–3` day duration limits, cite the approved template, exclude conflicting or mislabelled catalog foods, and display persistent disclaimers.
+  - Added E2E integration test suite `test/n3-recovery-diet.e2e-spec.ts`.
+- **Verification**:
+  - Unit tests: `npm test -- --no-coverage` -> **74/74 suites passed, 654/654 tests passed**.
+  - Production build: `npm run build` (`tailwindcss` + `nest build`) -> **Passed (exit code 0)**.
+  - Note: E2E suites require database reachability (`aws-0-ap-northeast-2.pooler.supabase.com` is unreachable in the offline sandbox).
+
+---
+
+### 2026-12-26 17:44:49 +06:00 — Sprint 4 Member C — F24 Food-label OCR
+
+**Scope:** Nusaiba Nusrat Zaman, Member C; F24 only. Official upstream base `8f018b5`; branch `F24-food-label-ocr-nusaiba` in CodeArtisanNNZ/TrueLabel, verified implementation `fd004df`. No changes to production data, no new F24 database tables/migrations, no merge or live deployment.
+
+- Implemented isolated authenticated FastAPI/pytesseract extraction pipeline (JPEG/PNG validation, bounded preprocessing, real word confidence aggregation, time and memory/concurrency limits, tests and reproducible setup).
+- Integrated thin Nest MVC controller, validation DTOs, service client, review-token confirmation, low-confidence/manual fallback, normalization and read-only existing F03 rule analysis. No writes to official catalog records or F04 score snapshots; no invented nutrient values.
+- Added responsive Handlebars upload/review/results, actual browser correction and fallback, no service-worker caching of private OCR path.
+- Fixed actual first-pass multipart cleanup error found by integration tests and misleading F03 safe adjective presentation found by browser QA; preserved F03 algorithms. Both conflicting nutrient rows and unresolved allergen statements surfaced.
+- Baseline 75 suites / 662 unit tests; final 88 suites / 734 tests passed, build/typecheck passed; Python 56 tests (Ruff checks passed), client 7 tests passed. Genuine F24 HTTP E2E 8/8 passed (clean confidence 81.31, blurred 47.29); full regression 55/57 with N6 related-foods and N3 HTTP 200/201 failures reproduced on unmodified upstream. Actual Chromium clean 93.71 / degraded 36.79, corrected and fallback flow passed; 5 upload and 5 result viewport sizes verified. Screenshots and test evidence in docs/sprint4.
+- F12/F14 original migration and SQL.js integration verified; production PostgreSQL application status unverified. Python/Tesseract academic exception eligibility and approved staging/private OCR deployment remain separate release gates. Default photo OCR OFF; manual entry works.
+- Bilingual documentation, exact file map with source lines, 65 viva Q/A, six Mermaid flows, demo checklist, code-quality review and AI-assisted work disclosure in `docs/sprint4/`. AI helped implement, test and document; contributor should review and independently explain the implementation before submission.
+
+---
+
 ### Entry 095 | 2027-01-01 16:47:13 +06:00 | Feature F10: Food Safety Analytics Dashboard
 
 **What**: Implemented **Feature F10 (Food safety analytics dashboard / FR8)** on branch `F10` (branched from `F08` at `a01221a` because F10 aggregates F08 `FoodAlert` recall counts, per `GIT_WORKFLOW_GUIDE.md`), following `PROJECT_RULES.md` and the `frontend-design` skill:
