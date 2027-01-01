@@ -143,4 +143,28 @@ describe('Food Safety & Licences (E2E Integration Test - F06)', () => {
       .get('/safety/alerts/new')
       .expect(401);
   });
+
+  // Feature F10: Food safety analytics dashboard
+  it('GET /admin/analytics should block unauthenticated (401) and non-admin (403) requests', async () => {
+    await request(app.getHttpServer())
+      .get('/admin/analytics')
+      .expect(401);
+
+    const consumerAgent = request.agent(app.getHttpServer());
+    await consumerAgent.get('/auth/switch-role/consumer').expect(302);
+    await consumerAgent.get('/admin/analytics').expect(403);
+  });
+
+  it('GET /admin/analytics and /export should return 200 OK for admins', async () => {
+    const adminAgent = request.agent(app.getHttpServer());
+    await adminAgent.get('/auth/switch-role/admin').expect(302);
+
+    const htmlRes = await adminAgent.get('/admin/analytics').expect(200);
+    expect(htmlRes.text).toContain('Food safety analytics');
+    expect(htmlRes.text).toContain('Provisional metric notice');
+
+    const csvRes = await adminAgent.get('/admin/analytics/export').expect(200);
+    expect(csvRes.headers['content-type']).toContain('text/csv');
+    expect(csvRes.text).toContain('TrueLabel Food Safety Analytics Export');
+  });
 });

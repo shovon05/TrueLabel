@@ -1,0 +1,458 @@
+<!-- Feature F10: Food safety analytics dashboard -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+  <!-- Editorial Ledger Header (sentence case, plain active-voice copy, no eyebrow chrome) -->
+  <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b border-slate-200 dark:border-slate-800 pb-6">
+    <div class="space-y-2 max-w-2xl">
+      <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <a href="/dashboard/admin" class="font-semibold text-slate-700 dark:text-slate-300 hover:underline">Admin console</a>
+        <span>/</span>
+        <span>Safety analytics</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-display font-extrabold text-slate-950 dark:text-white tracking-tight leading-tight">
+        Food safety analytics
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+        Aggregated complaints, recalls, flagged foods and ingredients, quality scores, and response times calculated directly from stored platform records.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+      <a
+        href="/admin/analytics/export?{{#if startDate}}startDate={{urlEncode startDate}}&amp;{{/if}}{{#if endDate}}endDate={{urlEncode endDate}}&amp;{{/if}}{{#if selectedCategory}}category={{urlEncode selectedCategory}}{{/if}}"
+        class="tl-btn tl-btn-secondary"
+      >
+        Export CSV
+      </a>
+      <a href="/admin/scoring" class="tl-btn tl-btn-secondary">
+        Scoring weights
+      </a>
+      <a href="/safety/alerts" class="tl-btn tl-btn-dark">
+        Open recalls
+      </a>
+    </div>
+  </header>
+
+  <!-- Date & Category Filter Bar -->
+  <section aria-label="Filter analytics" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
+    <form method="GET" action="/admin/analytics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+      <input type="hidden" name="tab" value="{{activeTab}}" />
+
+      <div class="space-y-1">
+        <label for="startDate" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Start date</label>
+        <input
+          type="date"
+          id="startDate"
+          name="startDate"
+          value="{{startDate}}"
+          class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-700"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label for="endDate" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">End date</label>
+        <input
+          type="date"
+          id="endDate"
+          name="endDate"
+          value="{{endDate}}"
+          class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-700"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label for="category" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Food category</label>
+        <select
+          id="category"
+          name="category"
+          class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-700"
+        >
+          <option value="all" {{#if (eq selectedCategoryRaw 'all')}}selected{{/if}}>All categories</option>
+          {{#each availableCategories}}
+            <option value="{{this}}" {{#if (eq ../selectedCategoryRaw this)}}selected{{/if}}>{{this}}</option>
+          {{/each}}
+        </select>
+      </div>
+
+      <button type="submit" class="tl-btn tl-btn-dark w-full justify-center">
+        Apply filters
+      </button>
+
+      <a href="/admin/analytics?tab={{activeTab}}" class="tl-btn tl-btn-secondary w-full justify-center">
+        Clear filters
+      </a>
+    </form>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 pt-1">
+      <span>Showing <strong class="text-slate-800 dark:text-slate-200">{{dateRange.label}}</strong> for <strong class="text-slate-800 dark:text-slate-200">{{#if selectedCategory}}{{selectedCategory}}{{else}}all categories{{/if}}</strong>.</span>
+      <span class="font-mono text-[11px]">Updated {{generatedAtFormatted}}</span>
+    </div>
+
+    {{#if dateRange.warning}}
+      <div class="p-3 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 text-xs text-amber-900 dark:text-amber-200">
+        {{dateRange.warning}}
+      </div>
+    {{/if}}
+  </section>
+
+  <!-- Connected Hairline KPI Strip (no floating card shadows) -->
+  <section aria-label="Key safety indicators" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800 overflow-hidden">
+    <div class="p-5">
+      <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Average quality score</div>
+      <div class="text-3xl font-mono font-extrabold font-tabular text-slate-950 dark:text-white mt-1">{{scores.averageScore}}</div>
+      <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{scores.totalProducts}} foods (range {{scores.minScore}} to {{scores.maxScore}})</div>
+    </div>
+
+    <div class="p-5">
+      <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Safety complaints</div>
+      <div class="text-3xl font-mono font-extrabold font-tabular text-slate-950 dark:text-white mt-1">{{reports.total}}</div>
+      <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{reports.openCount}} open, {{reports.resolvedCount}} resolved</div>
+    </div>
+
+    <div class="p-5">
+      <div class="text-xs font-medium text-rose-700 dark:text-rose-400">Recalls and advisories</div>
+      <div class="text-3xl font-mono font-extrabold font-tabular text-rose-700 dark:text-rose-400 mt-1">{{recalls.open}} <span class="text-base font-normal text-slate-400">/ {{recalls.total}}</span></div>
+      <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{recalls.criticalOpen}} critical open ({{recalls.recalls}} recalls)</div>
+    </div>
+
+    <div class="p-5">
+      <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Avg complaint response</div>
+      <div class="text-2xl font-mono font-extrabold font-tabular text-slate-950 dark:text-white mt-2">{{reports.avgResponseLabel}}</div>
+      <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Docs review: {{documents.avgReviewLabel}}</div>
+    </div>
+
+    <div class="p-5 bg-slate-50/70 dark:bg-slate-950/40">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Intake alerts</span>
+        <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800">Provisional</span>
+      </div>
+      <div class="text-3xl font-mono font-extrabold font-tabular text-slate-950 dark:text-white mt-1">{{harmfulIntake.count}}</div>
+      <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Recall alerts sent (N2 proxy)</div>
+    </div>
+  </section>
+
+  <!-- Asymmetric 7/5 Breakdown Split -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+    <!-- Left (7 cols): Reports by Status & Category -->
+    <div class="lg:col-span-7 space-y-8">
+      <div class="space-y-4">
+        <div class="flex items-baseline justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-2">
+          <h2 class="text-lg font-display font-bold text-slate-950 dark:text-white">Complaints by status</h2>
+          <span class="text-xs font-mono text-slate-500 dark:text-slate-400">{{reports.total}} total</span>
+        </div>
+
+        {{#if reports.total}}
+          <div class="space-y-3">
+            {{#each reports.byStatus}}
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-medium text-slate-800 dark:text-slate-200">{{this.label}}</span>
+                  <span class="font-mono font-tabular text-slate-600 dark:text-slate-400">{{this.count}} ({{this.percent}}%)</span>
+                </div>
+                <div class="h-2.5 w-full rounded bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded {{this.barClass}}" style="width: {{this.percent}}%;"></div>
+                </div>
+              </div>
+            {{/each}}
+          </div>
+        {{else}}
+          <p class="text-sm text-slate-500 dark:text-slate-400 py-4">
+            No complaints match the current date and category filters. Expand the date range or switch to All categories.
+          </p>
+        {{/if}}
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex items-baseline justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-2">
+          <h2 class="text-lg font-display font-bold text-slate-950 dark:text-white">Complaints by category</h2>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Sorted by volume</span>
+        </div>
+
+        {{#if reports.total}}
+          <div class="space-y-3">
+            {{#each reports.byCategory}}
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-medium text-slate-800 dark:text-slate-200">{{this.label}}</span>
+                  <span class="font-mono font-tabular text-slate-600 dark:text-slate-400">{{this.count}} ({{this.percent}}%)</span>
+                </div>
+                <div class="h-2.5 w-full rounded bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded {{this.barClass}}" style="width: {{this.percent}}%;"></div>
+                </div>
+              </div>
+            {{/each}}
+          </div>
+        {{else}}
+          <p class="text-sm text-slate-500 dark:text-slate-400 py-2">No category breakdown available for this filter window.</p>
+        {{/if}}
+      </div>
+    </div>
+
+    <!-- Right (5 cols): Quality Score Tiers, Category Averages & Compliance Turnaround -->
+    <div class="lg:col-span-5 space-y-8">
+      <div class="space-y-4">
+        <div class="flex items-baseline justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-2">
+          <h2 class="text-lg font-display font-bold text-slate-950 dark:text-white">Quality score distribution</h2>
+          <span class="text-xs font-mono text-slate-500 dark:text-slate-400">{{scores.totalProducts}} foods</span>
+        </div>
+
+        {{#if scores.totalProducts}}
+          <div class="flex h-3.5 w-full rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+            <div class="bg-emerald-700 dark:bg-emerald-500" style="width: {{scores.tier1Percent}}%;" title="Tier 1: 80-100"></div>
+            <div class="bg-amber-600 dark:bg-amber-500" style="width: {{scores.tier2Percent}}%;" title="Tier 2: 50-79"></div>
+            <div class="bg-rose-700 dark:bg-rose-500" style="width: {{scores.tier3Percent}}%;" title="Tier 3: 0-49"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-xs pt-1">
+            <div>
+              <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                <span class="w-2.5 h-2.5 rounded-sm bg-emerald-700 dark:bg-emerald-500"></span>
+                <span>High (80+)</span>
+              </div>
+              <div class="font-mono font-bold text-slate-950 dark:text-white mt-0.5">{{scores.tier1Count}} ({{scores.tier1Percent}}%)</div>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                <span class="w-2.5 h-2.5 rounded-sm bg-amber-600 dark:bg-amber-500"></span>
+                <span>Mid (50-79)</span>
+              </div>
+              <div class="font-mono font-bold text-slate-950 dark:text-white mt-0.5">{{scores.tier2Count}} ({{scores.tier2Percent}}%)</div>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                <span class="w-2.5 h-2.5 rounded-sm bg-rose-700 dark:bg-rose-500"></span>
+                <span>Low (&lt;50)</span>
+              </div>
+              <div class="font-mono font-bold text-slate-950 dark:text-white mt-0.5">{{scores.tier3Count}} ({{scores.tier3Percent}}%)</div>
+            </div>
+          </div>
+        {{else}}
+          <p class="text-sm text-slate-500 dark:text-slate-400">No catalog foods match the selected category.</p>
+        {{/if}}
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex items-baseline justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-2">
+          <h2 class="text-lg font-display font-bold text-slate-950 dark:text-white">Average score by category</h2>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Lowest first</span>
+        </div>
+
+        {{#if scores.byCategory.length}}
+          <div class="divide-y divide-slate-100 dark:divide-slate-800">
+            {{#each scores.byCategory}}
+              <div class="py-2.5 space-y-1">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <a href="/admin/analytics?category={{urlEncode this.category}}{{#if ../startDate}}&amp;startDate={{urlEncode ../startDate}}{{/if}}{{#if ../endDate}}&amp;endDate={{urlEncode ../endDate}}{{/if}}&amp;tab={{../activeTab}}" class="font-medium text-slate-800 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-400 hover:underline truncate">
+                    {{this.category}}
+                  </a>
+                  <span class="font-mono font-tabular text-slate-700 dark:text-slate-300 shrink-0">{{this.averageScore}} ({{this.productCount}})</span>
+                </div>
+                <div class="h-1.5 w-full rounded bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded {{this.barClass}}" style="width: {{this.averageScore}}%;"></div>
+                </div>
+              </div>
+            {{/each}}
+          </div>
+        {{else}}
+          <p class="text-sm text-slate-500 dark:text-slate-400">No category scores recorded yet.</p>
+        {{/if}}
+      </div>
+
+      <!-- Compact Operational Audit Summary -->
+      <div class="border-l-4 border-l-slate-900 dark:border-l-slate-400 pl-4 py-1 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+        <div class="font-bold text-slate-950 dark:text-white">Compliance operations summary</div>
+        <div>Recall closure time: <strong class="font-mono text-slate-900 dark:text-white">{{recalls.avgResolutionLabel}}</strong></div>
+        <div>Safety documents: <strong class="font-mono text-slate-900 dark:text-white">{{documents.approved}} approved, {{documents.rejected}} rejected, {{documents.pending}} pending</strong></div>
+        <div>Watchers reached by recalls: <strong class="font-mono text-slate-900 dark:text-white">{{recalls.watchersNotifiedTotal}}</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tabbed Paginated Evidence Ledger -->
+  <section class="space-y-4">
+    <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+      <a
+        href="/admin/analytics?tab=foods{{#if startDate}}&amp;startDate={{urlEncode startDate}}{{/if}}{{#if endDate}}&amp;endDate={{urlEncode endDate}}{{/if}}{{#if selectedCategory}}&amp;category={{urlEncode selectedCategory}}{{/if}}"
+        class="min-h-[44px] inline-flex items-center px-4 py-2 rounded-lg text-xs font-semibold transition-colors {{#if (eq activeTab 'foods')}}bg-slate-950 dark:bg-slate-100 text-white dark:text-slate-950{{else}}text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800{{/if}}"
+      >
+        Flagged foods ({{tabCounts.foods}})
+      </a>
+      <a
+        href="/admin/analytics?tab=ingredients{{#if startDate}}&amp;startDate={{urlEncode startDate}}{{/if}}{{#if endDate}}&amp;endDate={{urlEncode endDate}}{{/if}}{{#if selectedCategory}}&amp;category={{urlEncode selectedCategory}}{{/if}}"
+        class="min-h-[44px] inline-flex items-center px-4 py-2 rounded-lg text-xs font-semibold transition-colors {{#if (eq activeTab 'ingredients')}}bg-slate-950 dark:bg-slate-100 text-white dark:text-slate-950{{else}}text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800{{/if}}"
+      >
+        Flagged ingredients ({{tabCounts.ingredients}})
+      </a>
+      <a
+        href="/admin/analytics?tab=recalls{{#if startDate}}&amp;startDate={{urlEncode startDate}}{{/if}}{{#if endDate}}&amp;endDate={{urlEncode endDate}}{{/if}}{{#if selectedCategory}}&amp;category={{urlEncode selectedCategory}}{{/if}}"
+        class="min-h-[44px] inline-flex items-center px-4 py-2 rounded-lg text-xs font-semibold transition-colors {{#if (eq activeTab 'recalls')}}bg-slate-950 dark:bg-slate-100 text-white dark:text-slate-950{{else}}text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800{{/if}}"
+      >
+        Recall timeline ({{tabCounts.recalls}})
+      </a>
+    </div>
+
+    {{#if (eq activeTab 'foods')}}
+      {{#if flaggedFoods.items.length}}
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[680px] text-left text-xs">
+              <thead class="bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">Food product</th>
+                  <th class="px-4 py-3 font-semibold">Category</th>
+                  <th class="px-4 py-3 font-semibold text-right">Score</th>
+                  <th class="px-4 py-3 font-semibold text-right">Complaints</th>
+                  <th class="px-4 py-3 font-semibold text-right">Alerts</th>
+                  <th class="px-4 py-3 font-semibold text-right">Flagged batches</th>
+                  <th class="px-5 py-3 font-semibold text-right">Total flags</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                {{#each flaggedFoods.items}}
+                  <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                    <td class="px-5 py-3.5">
+                      <a href="/catalog/product/{{this.productId}}" class="font-semibold text-slate-900 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-400 hover:underline">
+                        {{this.productName}}
+                      </a>
+                      <div class="text-slate-500 dark:text-slate-400 text-[11px]">{{this.brand}}</div>
+                    </td>
+                    <td class="px-4 py-3.5 text-slate-700 dark:text-slate-300">{{this.category}}</td>
+                    <td class="px-4 py-3.5 text-right font-mono font-tabular text-slate-900 dark:text-white">{{this.qualityScore}}</td>
+                    <td class="px-4 py-3.5 text-right font-mono font-tabular text-slate-700 dark:text-slate-300">{{this.reportCount}}</td>
+                    <td class="px-4 py-3.5 text-right font-mono font-tabular text-rose-700 dark:text-rose-400">{{this.alertCount}}</td>
+                    <td class="px-4 py-3.5 text-right font-mono font-tabular text-amber-700 dark:text-amber-400">{{this.flaggedBatchCount}}</td>
+                    <td class="px-5 py-3.5 text-right font-mono font-tabular {{this.severityClass}}">{{this.totalFlags}}</td>
+                  </tr>
+                {{/each}}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {{else}}
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center space-y-2">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">No flagged foods in this window</h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Clear the date range or switch to All categories to review historical safety flags.</p>
+        </div>
+      {{/if}}
+    {{/if}}
+
+    {{#if (eq activeTab 'ingredients')}}
+      {{#if flaggedIngredients.items.length}}
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[680px] text-left text-xs">
+              <thead class="bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">Ingredient or additive</th>
+                  <th class="px-4 py-3 font-semibold">Hazard classification</th>
+                  <th class="px-4 py-3 font-semibold">Allergen</th>
+                  <th class="px-4 py-3 font-semibold">Additive code</th>
+                  <th class="px-5 py-3 font-semibold text-right">Products affected</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                {{#each flaggedIngredients.items}}
+                  <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                    <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-white">{{this.name}}</td>
+                    <td class="px-4 py-3.5">
+                      <span class="px-2 py-0.5 rounded text-[11px] font-semibold border {{this.hazardBadgeClass}}">
+                        {{this.hazardLabel}}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5 text-slate-700 dark:text-slate-300">
+                      {{#if this.isAllergen}}
+                        {{#if this.allergenType}}{{this.allergenType}}{{else}}Yes{{/if}}
+                      {{else}}
+                        No
+                      {{/if}}
+                    </td>
+                    <td class="px-4 py-3.5 font-mono text-slate-600 dark:text-slate-400">
+                      {{#if this.additiveCode}}{{this.additiveCode}}{{else}}—{{/if}}
+                    </td>
+                    <td class="px-5 py-3.5 text-right font-mono font-tabular font-bold text-slate-900 dark:text-white">{{this.productCount}}</td>
+                  </tr>
+                {{/each}}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {{else}}
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center space-y-2">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">No flagged ingredients found</h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Switch to All categories or run rule evaluation in the Food Rule Base.</p>
+        </div>
+      {{/if}}
+    {{/if}}
+
+    {{#if (eq activeTab 'recalls')}}
+      {{#if recallLog.items.length}}
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[720px] text-left text-xs">
+              <thead class="bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">Notice</th>
+                  <th class="px-4 py-3 font-semibold">Food &amp; batch</th>
+                  <th class="px-4 py-3 font-semibold">Severity</th>
+                  <th class="px-4 py-3 font-semibold">Status</th>
+                  <th class="px-4 py-3 font-semibold">Issued</th>
+                  <th class="px-5 py-3 font-semibold text-right">Resolution</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                {{#each recallLog.items}}
+                  <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                    <td class="px-5 py-3.5">
+                      <a href="/safety/alerts?q={{urlEncode this.referenceCode}}" class="font-mono font-semibold text-slate-900 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-400 hover:underline">
+                        {{this.referenceCode}}
+                      </a>
+                      <div class="text-slate-500 dark:text-slate-400 text-[11px] max-w-xs truncate">{{this.title}}</div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <a href="/catalog/product/{{this.productId}}" class="font-medium text-slate-900 dark:text-white hover:underline">{{this.productName}}</a>
+                      {{#if this.batchCode}}
+                        <div class="font-mono text-[11px] text-slate-500 dark:text-slate-400">Batch {{this.batchCode}}</div>
+                      {{/if}}
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span class="px-2 py-0.5 rounded text-[11px] font-semibold border {{this.severityBadgeClass}}">
+                        {{this.severityLabel}}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span class="px-2 py-0.5 rounded text-[11px] font-semibold border {{this.statusBadgeClass}}">
+                        {{this.statusLabel}}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5 font-mono text-slate-600 dark:text-slate-400">{{this.issuedAtFormatted}}</td>
+                    <td class="px-5 py-3.5 text-right font-mono font-tabular text-slate-800 dark:text-slate-200">{{this.resolutionLabel}}</td>
+                  </tr>
+                {{/each}}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {{else}}
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center space-y-2">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">No recalls or advisories in this window</h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Expand the date filter or visit the Recalls docket to view all records.</p>
+        </div>
+      {{/if}}
+    {{/if}}
+
+    {{> _pagination}}
+  </section>
+
+  <!-- Data Source Transparency & Disclaimer -->
+  <aside class="p-4 sm:p-5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-2 leading-relaxed">
+    <p>
+      <strong class="font-bold text-slate-900 dark:text-slate-200">Provisional metric notice:</strong>
+      {{harmfulIntake.explanation}}
+    </p>
+    <p>
+      <strong class="font-bold text-slate-900 dark:text-slate-200">Informational disclaimer:</strong>
+      Analytics figures reflect records stored inside TrueLabel for administrative oversight and do not replace official national food-safety surveillance, laboratory testing, or medical advice.
+    </p>
+  </aside>
+</div>

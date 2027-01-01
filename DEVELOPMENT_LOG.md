@@ -1983,3 +1983,28 @@
 - F14 adds verified inspector assignment and timestamped case updates at `/community/reports/queue`. Reporters follow their cases at `/community/reports/mine`. Confirmation emits `truelabel.report.confirmed` for F08. The event alone does not publish a recall.
 - Apply `database/migrations/20261219_community_workflows.sql` before a PostgreSQL deployment with schema synchronization disabled. Existing pending, investigating and dismissed codes represent submitted, under review and rejected cases respectively.
 - Local verification passed with npm run build, 591 unit tests across 65 suites and 3 community end-to-end tests across 2 suites using SQL.js. No live database changes.
+
+---
+
+### Entry 095 | 2027-01-01 16:47:13 +06:00 | Feature F10: Food Safety Analytics Dashboard
+
+**What**: Implemented **Feature F10 (Food safety analytics dashboard / FR8)** on branch `F10` (branched from `F08` at `a01221a` because F10 aggregates F08 `FoodAlert` recall counts, per `GIT_WORKFLOW_GUIDE.md`), following `PROJECT_RULES.md` and the `frontend-design` skill:
+1. **DTO & Pure Domain Engine (`src/areas/admin/`)**:
+   - Created `QueryAnalyticsDto` (`models/dto/query-analytics.dto.ts`) validating `startDate`, `endDate`, `category`, `tab` (`foods` | `ingredients` | `recalls`), `page`, and `limit` (max 50).
+   - Built pure zero-DB `AnalyticsEngine` (`services/analytics.engine.ts`) implementing strict `YYYY-MM-DD` date-range resolution (rejecting rollovers like `2026-02-30` and reversed windows with user warnings), complaint aggregation by status and category, average first-response time calculation (`history` timestamps with `updatedAt` fallback), quality score tier distribution & category averages, F08 recall/advisory counts & closure duration, F06 document review turnaround, honest **provisional N2 proxy** (`recall_alert` notification count labeled provisional pending N2 `HarmfulIntakeAlert`), multi-signal flagged food ranking (complaints + alerts + recalled/suspicious batches), case-insensitive flagged ingredient deduplication/hazard escalation, recall timeline formatting, and RFC 4180 CSV export with spreadsheet formula-injection neutralization.
+2. **Orchestrator Service, Controller & Module (`src/areas/admin/`)**:
+   - Built `AnalyticsService` (`services/analytics.service.ts`) executing concurrent `Promise.all` explicit-projection queries across existing normalized repositories (no schema migration required), tab-aware pagination (`PaginatedAnalyticsList<T>`), SQL-pushed flagged ingredient filtering, 2-minute caching, and `@OnEvent` cache invalidation across `PRODUCT_CHANGED`, `PRODUCT_DELETED`, `REPORT_CHANGED`, `REPORT_CONFIRMED`, `RECALL_CHANGED`, `SCORING_CHANGED`, `DOCUMENT_CHANGED`, and `RULES_CHANGED`.
+   - Built thin RBAC-guarded `AnalyticsController` (`controllers/analytics.controller.ts`) exposing `GET /admin/analytics` and `GET /admin/analytics/export` (`@Roles('admin')`).
+   - Registered `FoodReport`, `FoodProduct`, `Ingredient`, `FoodAlert`, `FoodBatch`, `FoodSafetyDocument`, `Notification`, `AnalyticsController`, `AnalyticsEngine`, and `AnalyticsService` in `AdminModule` (`admin.module.ts`).
+3. **Frontend Design & Navigation**:
+   - Created `src/areas/admin/views/analytics.hbs` styled as a regulatory surveillance ledger (sentence-case editorial header, date/category filter bar, connected hairline 5-column KPI strip, asymmetric 7/5 bar breakdown split, tabbed paginated evidence ledger with `>=44px` touch targets, dark-mode parity, honest provisional N2 notice, and statutory disclaimer — no all-caps eyebrows, gradient washes, or uniform SaaS card grids).
+   - Updated `src/shared/views/partials/_pagination.hbs` to preserve `startDate`, `endDate`, and `tab` params.
+   - Added **Safety analytics** links in `src/areas/identity/views/dashboard/admin.hbs` and `src/shared/views/partials/navbar.hbs` (desktop dropdown and mobile drawer).
+4. **Tests**:
+   - Added unit test suites `analytics.engine.spec.ts`, `analytics.service.spec.ts`, and `analytics.controller.spec.ts`.
+   - Added F10 RBAC and CSV smoke E2E checks (`GET /admin/analytics` 401/403/200 and `GET /admin/analytics/export` 200 CSV) to `test/safety.e2e-spec.ts`.
+- **Verification**:
+  - `./node_modules/.bin/tsc --noEmit`: Passed (exit code 0).
+  - `npm run build` (`build:css` + `nest build`): Passed (exit code 0; rebuilt `public/css/tailwind.min.css`).
+  - `npm test`: **70/71 unit test suites passed, 636/637 tests passed** (all 3 new F10 suites passed; 1 pre-existing F06 fixture in `src/areas/food-safety/services/document.service.spec.ts` failed because hard-coded `mockLicence.expiryDate: '2027-01-01'` reached today's date).
+  - `DB_TYPE=sqljs NODE_ENV=test DB_DATABASE=:memory: npx jest --config ./test/jest-e2e.json --runInBand safety.e2e-spec.ts`: **8/11 passed** (both new F10 E2E tests and both F08 E2E tests passed; 3 pre-existing F06 assertions failed only because `:memory:` starts unseeded).
